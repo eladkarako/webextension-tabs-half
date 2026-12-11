@@ -1,0 +1,4 @@
+{ "name_shrt" : {"message": "tabs-half"      }
+, "name_long" : {"message": "tabs-half"      }
+, "name_desc" : {"message": "half the tabs to another window, per window." }
+}

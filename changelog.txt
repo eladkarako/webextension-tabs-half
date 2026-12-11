@@ -1,0 +1,9 @@
+26.12.11
+* initial. split every window with more than one tab into two windows. the first half of the tabs stays in the old window, the second half moves to a new window.
+* moving tabs automatically switches the next tab (or one opened by the opener) to active, in some cases will re-render it, that's wasteful. so first of all, each modified window gets a new empty tab at index 0, and the active tab focus moves to it before anything is moved.
+* the original index of every tab that should move is recorded on the tab object as `__original_index_before_move` before the parallel move. the parallel move does not preserve order, so the second move phase sorts by that pre-recorded index using a larger/smaller compare, then moves the tabs one by one explicitly to indices starting from 1 (the active empty tab is at index 0). the index is increased only after a successful move, and the temporary attribute is set to `undefined` afterwards.
+* the empty tab in both the old window and the new window stays active and at index 0, so the moved tabs never become active.
+* all non-directly related functionality which is mass/loop in base, is using `Promise.allSettled`, it means some might fail but most of it would work. this is used to collapse empty tabs, move tabs to the new windows, discard moved tabs, and split all windows.
+* windows with a single tab are left untouched.
+* multiple leading empty tabs (from repeated clicks) are collapsed to one before splitting, so they do not pile up or get moved to the new windows. only real tabs take part in the split.
+* bonus. as all moved tabs are not active, they are discarded after moving, so they do not consume RAM until the user clicks on them.
